@@ -1,0 +1,32 @@
+# Rusty Eject
+
+![Rusty Eject](docs/images/banner.svg)
+
+Inspect removable storage and ask Windows to safely remove a physical device. [Download Rusty Eject](https://github.com/rusty-win-tools/Eject/releases/latest) for Windows x64 or ARM64, extract the archive, and run `Eject.exe`.
+
+## Using Eject
+
+1. Select a device under **Drives**. The list refreshes about every six seconds; press `F5` to refresh now. Check the disk number, connection, size, all mount points, filesystem labels, free space and hardware mapping. Right-click a row to copy device details. `Ctrl+B` toggles the sidebar.
+2. **Activity** shows disk-wide read/write rates, recent samples and the current I/O queue, including other partitions. Save your work, finish transfers and close open files. Wait for three continuous seconds without transfers or queued I/O.
+3. Choose **Safely remove…** or press `Ctrl+E` to review the device. Removal disconnects **all volumes on that physical device**. Cancel with `Esc`, or choose **Confirm safe removal** to make a single request.
+4. **Keep the device connected until Windows approves removal.** Idle does not mean that files are closed or writes have been flushed. If Windows refuses, Eject shows the reason, including the application, service, driver or instance name when supplied. Address the issue and try again.
+
+## Safeguards and limits
+
+- The local Windows Storage Management provider supplies physical disks and partitions. Eject checks device numbers, storage descriptors and volume extents, and resolves the Plug and Play instance using Configuration Manager. It excludes known system and boot disks and never offers removal based on a drive letter or hotplug flag alone.
+- Eligible targets are dedicated removable USB storage devices (including USB disks reporting fixed media), detachable SD/MMC media and supported IEEE 1394 disks. Internal transports, composite or multi-disk USB devices, docks, ambiguous layouts and devices without a verified removable target are excluded or **monitor only**. Some external enclosures, dynamic disks, virtual disks and card readers may not appear or support removal.
+- Local WMI physical disk counters are sampled roughly once per second. Missing, reset or stale counters block removal until a new idle interval is observed. Filesystem information may be unavailable on locked or unformatted volumes. If the Windows storage provider is inaccessible, there is no removal fallback.
+- Confirmation triggers a fresh inventory and activity check. Eject rechecks the disk and target IDs, arrival times, partition layout and mount points before requesting `CM_Request_Device_EjectW`. It never forces a dismount, stops processes, overrides a veto or automatically retries. For unsupported devices use Windows **Safely Remove Hardware**.
+
+## Privacy and build
+
+No cloud service, telemetry or other Rusty app is required. Disk metadata and samples stay in memory. Device and volume queries are local; Eject does not scan user files. Appearance settings and a single-instance lock are stored in `%LOCALAPPDATA%\Eject`. Clipboard copies are explicit.
+
+Use stable Rust with the Windows MSVC toolchain, Visual Studio C++ build tools and the Windows SDK. The egui/eframe shell is vendored in `ui`. The app uses `wmi` and `serde` for local queries, `windows-sys` for device APIs and `anyhow` for diagnostics.
+
+```powershell
+cargo test --locked
+.\release.ps1
+```
+
+Tests exercise disk eligibility, rates, busy and unknown states, stale confirmations and veto messages. **Real removal is compiled out of test binaries.** The optional `cargo test --locked live_read_only_mapping_and_counters -- --ignored` check reads local Windows disk, partition, filesystem, Plug and Play and counter data without modifying devices. Use `.\release.ps1 -Architecture arm64` with the matching target and MSVC tools for ARM64.
