@@ -4,7 +4,7 @@ on:
   workflow_call:
   workflow_dispatch:
   schedule:
-    - cron: '42 6 * * 7'
+    - cron: '42 6 * * 0'
 
 permissions:
   contents: read
