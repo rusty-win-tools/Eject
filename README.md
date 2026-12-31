@@ -6,7 +6,7 @@ Inspect removable storage and ask Windows to safely remove a physical device.
 
 ## Windows downloads
 
-Sign in to GitHub with access to this repository. Check **Settings > System > About > System type** if you're unsure which file to use.
+Choose the download that matches **Settings > System > About > System type**. No GitHub account is required.
 
 | Your PC | Installer | Portable |
 | --- | --- | --- |
@@ -17,7 +17,9 @@ Sign in to GitHub with access to this repository. Check **Settings > System > Ab
 - **Portable:** Extract the ZIP to a folder and run `Eject.exe`. No setup is required.
 
 The [latest release](https://github.com/rusty-win-tools/Eject/releases/latest) includes standalone executables and checksums.
-To check a download, compare its `Get-FileHash` result in PowerShell with the entry for that filename in `SHA256SUMS.txt` (portable files) or `MSI-SHA256SUMS.txt` (installers).
+To verify an MSI, ZIP or EXE, open PowerShell in your download folder and run
+`Get-FileHash .\Eject-windows-x64.msi -Algorithm SHA256`, replacing the filename with yours.
+Compare the hash with the entry for that filename in `SHA256SUMS.txt` from the same release.
 
 ## Using Eject
 
@@ -32,6 +34,16 @@ To check a download, compare its `Get-FileHash` result in PowerShell with the en
 - Eligible targets are dedicated removable USB storage devices (including USB disks reporting fixed media), detachable SD/MMC media and supported IEEE 1394 disks. Internal transports, composite or multi-disk USB devices, docks, ambiguous layouts and devices without a verified removable target are excluded or **monitor only**. Some external enclosures, dynamic disks, virtual disks and card readers may not appear or support removal.
 - Local WMI physical disk counters are sampled roughly once per second. Missing, reset or stale counters block removal until a new idle interval is observed. Filesystem information may be unavailable on locked or unformatted volumes. If the Windows storage provider is inaccessible, there is no removal fallback.
 - Confirmation triggers a fresh inventory and activity check. Eject rechecks the disk and target IDs, arrival times, partition layout and mount points before requesting `CM_Request_Device_EjectW`. It never forces a dismount, stops processes, overrides a veto or automatically retries. For unsupported devices use Windows **Safely Remove Hardware**.
+
+## Worksets and offline guide
+
+Open **Worksets** from the sidebar or press **Ctrl+Alt+J**. Search page names,
+saved worksets and the built-in guide. Press Enter to open the first matching page.
+Choose **Build**, add pages in the order you use them, rearrange the steps and
+save a named workset. Reopen it under **Saved** and choose a step to go there.
+Press **Ctrl+Alt+J** again to pick up at the next step. A step changes the view;
+it never automatically runs a command. Up to 24 worksets are stored locally in
+`worksets.txt` alongside appearance settings.
 
 ## Privacy and build
 
